@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+
+{% block title %}Mother Dashboard · MaternalAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-0">
+                        <i class="fas fa-home text-primary me-2"></i>
+                        Mother Dashboard
+                    </h1>
+                    <p class="text-muted mb-0">Welcome back, {{ request.user.profile.full_name|default:request.user.username }}</p>
+                </div>
+                <div class="text-end">
+                    {% if request.user.profile.gestational_weeks %}
+                        <p class="mb-0"><strong>Week {{ request.user.profile.gestational_weeks }} of pregnancy</strong></p>
+                    {% endif %}
+                    {% if request.user.profile.estimated_due_date %}
+                        <small class="text-muted">Due: {{ request.user.profile.estimated_due_date|date:'M d, Y' }}</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-rocket me-2"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'users:health_book_dashboard' %}" class="btn btn-primary btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                                <i class="fas fa-book-medical fa-3x mb-3"></i>
+                                <span class="h5 mb-0">Digital Mother's Book</span>
+                                <small class="text-light">Health tracking & analytics</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'users:health_data_create' %}" class="btn btn-success btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                                <i class="fas fa-heartbeat fa-3x mb-3"></i>
+                                <span class="h5 mb-0">Log Health Data</span>
+                                <small class="text-light">Record vital signs & measurements</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'users:symptom_create' %}" class="btn btn-warning btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                                <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                                <span class="h5 mb-0">Log Symptom</span>
+                                <small class="text-light">Track symptoms & concerns</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Recent Health Data -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-heartbeat text-primary me-2"></i>
+                            Recent Health Data
+                        </h5>
+                        <a href="{% url 'users:health_data_list' %}" class="btn btn-sm btn-outline-primary">
+                            View All
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if recent_health_data %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Weight (kg)</th>
+                                        <th>Blood Pressure</th>
+                                        <th>Heart Rate</th>
+                                        <th>Temperature</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for data in recent_health_data %}
+                                    <tr>
+                                        <td>{{ data.date|date:"M d, Y" }}</td>
+                                        <td>{{ data.weight|default:"-" }}</td>
+                                        <td>{{ data.blood_pressure|default:"-" }}</td>
+                                        <td>{{ data.heart_rate|default:"-" }}</td>
+                                        <td>{{ data.temperature|default:"-" }}°C</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-heartbeat fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No health data recorded yet.</p>
+                            <a href="{% url 'users:health_data_create' %}" class="btn btn-primary">
+                                Add Your First Health Record
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Symptoms -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                            Recent Symptoms
+                        </h5>
+                        <a href="{% url 'users:symptom_list' %}" class="btn btn-sm btn-outline-warning">
+                            View All
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if recent_symptoms %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Symptom</th>
+                                        <th>Severity</th>
+                                        <th>Category</th>
+                                        <th>Attention</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for symptom in recent_symptoms %}
+                                    <tr>
+                                        <td>{{ symptom.date|date:"M d, Y" }}</td>
+                                        <td>{{ symptom.symptom_name }}</td>
+                                        <td>
+                                            <span class="badge bg-{% if symptom.severity == 1 %}success{% elif symptom.severity == 2 %}warning{% elif symptom.severity == 3 %}danger{% else %}dark{% endif %}">
+                                                {{ symptom.severity_display }}
+                                            </span>
+                                        </td>
+                                        <td>{{ symptom.get_category_display }}</td>
+                                        <td>
+                                            {% if symptom.requires_attention %}
+                                                <span class="badge bg-danger">Needs Attention</span>
+                                            {% else %}
+                                                <span class="badge bg-success">Normal</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-exclamation-triangle fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No symptoms logged yet.</p>
+                            <a href="{% url 'users:symptom_create' %}" class="btn btn-warning">
+                                Log Your First Symptom
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="col-lg-4">
+            <!-- Pregnancy Progress -->
+            {% if request.user.profile.gestational_weeks %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-baby me-2"></i>
+                        Pregnancy Progress
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <h2 class="text-success mb-0">{{ request.user.profile.gestational_weeks }}</h2>
+                        <small class="text-muted">Weeks Pregnant</small>
+                    </div>
+                    <div class="progress mb-3" style="height: 10px;">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {% widthratio request.user.profile.gestational_weeks 40 100 %}%"
+                             aria-valuenow="{{ request.user.profile.gestational_weeks }}" 
+                             aria-valuemin="0" aria-valuemax="40">
+                        </div>
+                    </div>
+                    <small class="text-muted">
+                        {% if request.user.profile.estimated_due_date %}
+                            Due: {{ request.user.profile.estimated_due_date|date:"M d, Y" }}
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Upcoming Appointments -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>
+                            Upcoming Appointments
+                        </h5>
+                        <a href="{% url 'users:appointment_list' %}" class="btn btn-sm btn-outline-light">
+                            View All
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_appointments %}
+                        {% for appointment in upcoming_appointments %}
+                        <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                            <div class="flex-shrink-0">
+                                <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1">{{ appointment.get_appointment_type_display }}</h6>
+                                <p class="mb-1 text-muted small">
+                                    <i class="fas fa-clock me-1"></i>
+                                    {{ appointment.date|date:"M d, Y g:i A" }}
+                                </p>
+                                {% if appointment.location %}
+                                <p class="mb-0 text-muted small">
+                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                    {{ appointment.location }}
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-alt fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No upcoming appointments.</p>
+                            <a href="{% url 'users:appointment_create' %}" class="btn btn-info">
+                                Schedule Appointment
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-link me-2"></i>
+                        Quick Links
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'users:profile' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-user me-2"></i>
+                            View Profile
+                        </a>
+                        <a href="{% url 'users:health_analytics' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-chart-line me-2"></i>
+                            Health Analytics
+                        </a>
+                        <a href="{% url 'users:medication_list' %}" class="btn btn-outline-success">
+                            <i class="fas fa-pills me-2"></i>
+                            Medications
+                        </a>
+                        <a href="{% url 'users:health_goal_list' %}" class="btn btn-outline-danger">
+                            <i class="fas fa-bullseye me-2"></i>
+                            Health Goals
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+

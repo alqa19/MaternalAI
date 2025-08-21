@@ -1,0 +1,333 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-0">
+                        <i class="fas fa-heartbeat text-primary me-2"></i>
+                        {{ title }}
+                    </h1>
+                    <p class="text-muted mb-0">Record your health metrics and measurements</p>
+                </div>
+                <div>
+                    <a href="{% url 'users:health_data_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to Health Data
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clipboard-list me-2"></i>
+                        Health Data Form
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Basic Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary border-bottom pb-2">
+                                    <i class="fas fa-calendar me-2"></i>
+                                    Basic Information
+                                </h6>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.date.id_for_label }}" class="form-label">
+                                    <strong>Date *</strong>
+                                </label>
+                                {{ form.date }}
+                                {% if form.date.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.date.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Vital Signs -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary border-bottom pb-2">
+                                    <i class="fas fa-heartbeat me-2"></i>
+                                    Vital Signs
+                                </h6>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="{{ form.blood_pressure_systolic.id_for_label }}" class="form-label">
+                                    Systolic BP (mmHg)
+                                </label>
+                                {{ form.blood_pressure_systolic }}
+                                {% if form.blood_pressure_systolic.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.blood_pressure_systolic.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <label for="{{ form.blood_pressure_diastolic.id_for_label }}" class="form-label">
+                                    Diastolic BP (mmHg)
+                                </label>
+                                {{ form.blood_pressure_diastolic }}
+                                {% if form.blood_pressure_diastolic.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.blood_pressure_diastolic.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <label for="{{ form.heart_rate.id_for_label }}" class="form-label">
+                                    Heart Rate (bpm)
+                                </label>
+                                {{ form.heart_rate }}
+                                {% if form.heart_rate.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.heart_rate.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <label for="{{ form.temperature.id_for_label }}" class="form-label">
+                                    Temperature (°C)
+                                </label>
+                                {{ form.temperature }}
+                                {% if form.temperature.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.temperature.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Measurements -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-success border-bottom pb-2">
+                                    <i class="fas fa-ruler me-2"></i>
+                                    Measurements
+                                </h6>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.weight.id_for_label }}" class="form-label">
+                                    Weight (kg)
+                                </label>
+                                {{ form.weight }}
+                                {% if form.weight.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.weight.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.fundal_height.id_for_label }}" class="form-label">
+                                    Fundal Height (cm)
+                                </label>
+                                {{ form.fundal_height }}
+                                {% if form.fundal_height.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.fundal_height.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Urine Tests -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-info border-bottom pb-2">
+                                    <i class="fas fa-flask me-2"></i>
+                                    Urine Tests
+                                </h6>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.urine_protein.id_for_label }}" class="form-label">
+                                    Protein
+                                </label>
+                                {{ form.urine_protein }}
+                                {% if form.urine_protein.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.urine_protein.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.urine_glucose.id_for_label }}" class="form-label">
+                                    Glucose
+                                </label>
+                                {{ form.urine_glucose }}
+                                {% if form.urine_glucose.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.urine_glucose.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Blood Tests -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-warning border-bottom pb-2">
+                                    <i class="fas fa-tint me-2"></i>
+                                    Blood Tests
+                                </h6>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.hemoglobin.id_for_label }}" class="form-label">
+                                    Hemoglobin (g/dL)
+                                </label>
+                                {{ form.hemoglobin }}
+                                {% if form.hemoglobin.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.hemoglobin.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.blood_glucose.id_for_label }}" class="form-label">
+                                    Blood Glucose (mg/dL)
+                                </label>
+                                {{ form.blood_glucose }}
+                                {% if form.blood_glucose.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.blood_glucose.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Fetal Assessment -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-danger border-bottom pb-2">
+                                    <i class="fas fa-baby me-2"></i>
+                                    Fetal Assessment
+                                </h6>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.fetal_heart_rate.id_for_label }}" class="form-label">
+                                    Fetal Heart Rate (bpm)
+                                </label>
+                                {{ form.fetal_heart_rate }}
+                                {% if form.fetal_heart_rate.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.fetal_heart_rate.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.fetal_movement.id_for_label }}" class="form-label">
+                                    Fetal Movement
+                                </label>
+                                {{ form.fetal_movement }}
+                                {% if form.fetal_movement.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.fetal_movement.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-secondary border-bottom pb-2">
+                                    <i class="fas fa-sticky-note me-2"></i>
+                                    Additional Notes
+                                </h6>
+                            </div>
+                            <div class="col-12">
+                                <label for="{{ form.notes.id_for_label }}" class="form-label">
+                                    Notes
+                                </label>
+                                {{ form.notes }}
+                                {% if form.notes.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.notes.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Add any additional observations, concerns, or notes about your health.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'users:health_data_list' %}" class="btn btn-secondary">
+                                        <i class="fas fa-times me-2"></i>
+                                        Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i>
+                                        {% if health_data %}Update{% else %}Save{% endif %} Health Data
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Auto-calculate fundal height based on gestational weeks
+    {% if user.profile.gestational_weeks %}
+    const gestationalWeeks = {{ user.profile.gestational_weeks }};
+    const expectedFundalHeight = Math.round((gestationalWeeks - 20) * 0.8 + 20);
+    
+    if (expectedFundalHeight > 0) {
+        $('#id_fundal_height').attr('placeholder', `Expected: ~${expectedFundalHeight} cm`);
+    }
+    {% endif %}
+
+    // Blood pressure validation
+    $('#id_blood_pressure_systolic, #id_blood_pressure_diastolic').on('input', function() {
+        const systolic = parseInt($('#id_blood_pressure_systolic').val()) || 0;
+        const diastolic = parseInt($('#id_blood_pressure_diastolic').val()) || 0;
+        
+        if (systolic > 0 && diastolic > 0 && systolic <= diastolic) {
+            $('#id_blood_pressure_diastolic').addClass('is-invalid');
+            $('#id_blood_pressure_diastolic').next('.invalid-feedback').text('Diastolic must be lower than systolic');
+        } else {
+            $('#id_blood_pressure_diastolic').removeClass('is-invalid');
+        }
+    });
+});
+</script>
+{% endblock %}

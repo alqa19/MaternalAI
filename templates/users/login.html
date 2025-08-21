@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Login · MaternalAI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Login</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn" type="submit">Sign in</button>
+    </form>
+    <p>Don't have an account? <a href="{% url 'users:register' %}">Register</a></p>
+    <p><small>After login, you can access your role-based dashboard.</small></p>
+{% endblock %}
+
+

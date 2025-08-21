@@ -1,0 +1,378 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome to MaternalAI{% endblock %}
+
+{% block content %}
+<div class="welcome-container">
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div class="banner-content">
+            <h1 class="banner-title">Welcome to MaternalAI</h1>
+            <p class="banner-subtitle">Your journey to motherhood, supported by AI</p>
+            <div class="banner-decoration">
+                <span class="heart">❤️</span>
+                <span class="star">⭐</span>
+                <span class="flower">🌸</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Motivational Quote Section -->
+    <div class="quote-section">
+        <div class="quote-card">
+            <div class="quote-icon">💝</div>
+            <blockquote class="quote-text">
+                "{{ quote }}"
+            </blockquote>
+            <div class="quote-decoration">
+                <span class="sparkle">✨</span>
+                <span class="sparkle">✨</span>
+                <span class="sparkle">✨</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Features -->
+    <div class="features-section">
+        <h2>What MaternalAI Offers</h2>
+        <div class="features-grid">
+            <div class="feature-card" onclick="highlightFeature(this)">
+                <div class="feature-icon">🤱</div>
+                <h3>Pregnancy Tracking</h3>
+                <p>Monitor your journey week by week with personalized insights</p>
+            </div>
+            <div class="feature-card" onclick="highlightFeature(this)">
+                <div class="feature-icon">👩‍⚕️</div>
+                <h3>Healthcare Support</h3>
+                <p>Connect with qualified healthcare providers in your area</p>
+            </div>
+            <div class="feature-card" onclick="highlightFeature(this)">
+                <div class="feature-icon">🧠</div>
+                <h3>AI-Powered Insights</h3>
+                <p>Get personalized recommendations based on your unique journey</p>
+            </div>
+            <div class="feature-card" onclick="highlightFeature(this)">
+                <div class="feature-icon">📱</div>
+                <h3>24/7 Support</h3>
+                <p>Access information and support whenever you need it</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="cta-section">
+        <div class="cta-card">
+            <h2>Ready to Begin Your Journey?</h2>
+            <p>Let's set up your personalized experience</p>
+            <div class="cta-buttons">
+                {% if show_setup_button %}
+                    <a href="{% url 'users:onboarding' %}" class="btn btn-primary">Complete Setup</a>
+                {% elif show_dashboard_button %}
+                    {% if request.user.profile.role == 'mother' %}
+                        <a href="{% url 'users:mother_dashboard' %}" class="btn btn-primary">Go to Dashboard</a>
+                    {% elif request.user.profile.role == 'provider' %}
+                        <a href="{% url 'users:provider_dashboard' %}" class="btn btn-primary">Go to Dashboard</a>
+                    {% else %}
+                        <a href="{% url 'users:profile' %}" class="btn btn-primary">View Profile</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'users:register' %}" class="btn btn-primary">Get Started</a>
+                {% endif %}
+                
+                {% if user_is_logged_in %}
+                    <a href="{% url 'users:profile' %}" class="btn btn-secondary">View Profile</a>
+                    <form method="post" action="{% url 'users:logout' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'users:login' %}" class="btn btn-secondary">Sign In</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.welcome-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.welcome-banner {
+    background: linear-gradient(135deg, #ff6b9d, #c44569, #f8b500);
+    border-radius: 20px;
+    padding: 60px 40px;
+    text-align: center;
+    margin-bottom: 40px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.welcome-banner::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="40" r="1.5" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="80" r="1" fill="rgba(255,255,255,0.1)"/></svg>');
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.banner-title {
+    color: white;
+    font-size: 3rem;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.banner-subtitle {
+    color: rgba(255,255,255,0.9);
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+}
+
+.banner-decoration {
+    font-size: 2rem;
+    animation: bounce 2s infinite;
+}
+
+.banner-decoration span {
+    margin: 0 10px;
+    display: inline-block;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+}
+
+.quote-section {
+    margin-bottom: 40px;
+}
+
+.quote-card {
+    background: white;
+    border-radius: 15px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    position: relative;
+    border-left: 5px solid #ff6b9d;
+}
+
+.quote-icon {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.quote-text {
+    font-size: 1.5rem;
+    font-style: italic;
+    color: #333;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.quote-decoration {
+    margin-top: 20px;
+}
+
+.sparkle {
+    font-size: 1.5rem;
+    margin: 0 5px;
+    animation: twinkle 1.5s infinite;
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.features-section {
+    margin-bottom: 40px;
+}
+
+.features-section h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 30px;
+    font-size: 2rem;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.feature-card {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    border-color: #ff6b9d;
+}
+
+.feature-card.highlighted {
+    background: linear-gradient(135deg, #ff6b9d, #c44569);
+    color: white;
+    transform: scale(1.05);
+}
+
+.feature-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+.feature-card h3 {
+    margin-bottom: 10px;
+    font-size: 1.3rem;
+}
+
+.feature-card p {
+    color: #666;
+    line-height: 1.5;
+}
+
+.cta-section {
+    text-align: center;
+}
+
+.cta-card {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 20px;
+    padding: 40px;
+    color: white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.cta-card h2 {
+    margin-bottom: 10px;
+    font-size: 2rem;
+}
+
+.cta-card p {
+    margin-bottom: 30px;
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+.cta-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 12px 30px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: #ff6b9d;
+    color: white;
+    border: 2px solid #ff6b9d;
+}
+
+.btn-primary:hover {
+    background: #e55a8a;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255,107,157,0.4);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: white;
+    border: 2px solid white;
+}
+
+.btn-secondary:hover {
+    background: white;
+    color: #667eea;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .banner-title {
+        font-size: 2rem;
+    }
+    
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+</style>
+
+<script>
+function highlightFeature(card) {
+    // Remove highlight from all cards
+    document.querySelectorAll('.feature-card').forEach(c => {
+        c.classList.remove('highlighted');
+    });
+    
+    // Add highlight to clicked card
+    card.classList.add('highlighted');
+    
+    // Remove highlight after 2 seconds
+    setTimeout(() => {
+        card.classList.remove('highlighted');
+    }, 2000);
+}
+
+// Add some interactive animations
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate features on scroll
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    });
+    
+    document.querySelectorAll('.feature-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'all 0.6s ease';
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %}

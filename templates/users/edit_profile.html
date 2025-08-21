@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile · MaternalAI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Edit Profile</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="field">
+            {{ user_form.as_p }}
+        </div>
+        <div class="field">
+            {{ profile_form.as_p }}
+        </div>
+        <button class="btn" type="submit">Save changes</button>
+        <a class="btn secondary" href="{% url 'users:profile' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}
+
+

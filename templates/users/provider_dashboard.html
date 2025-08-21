@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Provider Dashboard · MaternalAI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Healthcare Provider Dashboard</h2>
+    <p>Welcome, {{ request.user.profile.full_name|default:request.user.username }}.</p>
+    <h3>Your assigned mothers</h3>
+    {% if assigned_mothers %}
+        <ul>
+            {% for profile in assigned_mothers %}
+                <li>
+                    {{ profile.full_name|default:profile.user.username }}
+                    - Area: {{ profile.area_code|default:'-' }}
+                    - EDD: {{ profile.estimated_due_date|date:'M d, Y'|default:'-' }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No mothers assigned yet.</p>
+    {% endif %}
+    <a class="btn" href="{% url 'users:profile' %}">View profile</a>
+</div>
+{% endblock %}
+
+
+

@@ -1,0 +1,349 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Symptom Log{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-0">
+                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                        Symptom Log
+                    </h1>
+                    <p class="text-muted mb-0">Track and monitor your pregnancy symptoms</p>
+                </div>
+                <div>
+                    <a href="{% url 'users:symptom_create' %}" class="btn btn-warning">
+                        <i class="fas fa-plus me-2"></i>
+                        Log Symptom
+                    </a>
+                    <a href="{% url 'users:health_book_dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-2">
+                    <label for="date_from" class="form-label">Date From</label>
+                    <input type="date" class="form-control" id="date_from" name="date_from" 
+                           value="{{ request.GET.date_from }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="date_to" class="form-label">Date To</label>
+                    <input type="date" class="form-control" id="date_to" name="date_to" 
+                           value="{{ request.GET.date_to }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="severity" class="form-label">Severity</label>
+                    <select class="form-control" id="severity" name="severity">
+                        <option value="">All Severities</option>
+                        <option value="1" {% if request.GET.severity == '1' %}selected{% endif %}>Mild</option>
+                        <option value="2" {% if request.GET.severity == '2' %}selected{% endif %}>Moderate</option>
+                        <option value="3" {% if request.GET.severity == '3' %}selected{% endif %}>Severe</option>
+                        <option value="4" {% if request.GET.severity == '4' %}selected{% endif %}>Very Severe</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="category" class="form-label">Category</label>
+                    <select class="form-control" id="category" name="category">
+                        <option value="">All Categories</option>
+                        <option value="nausea" {% if request.GET.category == 'nausea' %}selected{% endif %}>Nausea/Vomiting</option>
+                        <option value="fatigue" {% if request.GET.category == 'fatigue' %}selected{% endif %}>Fatigue</option>
+                        <option value="back_pain" {% if request.GET.category == 'back_pain' %}selected{% endif %}>Back Pain</option>
+                        <option value="swelling" {% if request.GET.category == 'swelling' %}selected{% endif %}>Swelling</option>
+                        <option value="headache" {% if request.GET.category == 'headache' %}selected{% endif %}>Headache</option>
+                        <option value="bleeding" {% if request.GET.category == 'bleeding' %}selected{% endif %}>Bleeding</option>
+                        <option value="contractions" {% if request.GET.category == 'contractions' %}selected{% endif %}>Contractions</option>
+                        <option value="breathing" {% if request.GET.category == 'breathing' %}selected{% endif %}>Breathing Issues</option>
+                        <option value="digestive" {% if request.GET.category == 'digestive' %}selected{% endif %}>Digestive Issues</option>
+                        <option value="urinary" {% if request.GET.category == 'urinary' %}selected{% endif %}>Urinary Issues</option>
+                        <option value="other" {% if request.GET.category == 'other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="search" class="form-label">Search</label>
+                    <input type="text" class="form-control" id="search" name="search" 
+                           placeholder="Search symptoms..." value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-search me-2"></i>
+                            Filter
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Symptoms Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">
+                <i class="fas fa-list me-2"></i>
+                Symptoms ({{ symptoms.count }} total)
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if symptoms %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Symptom</th>
+                                <th>Severity</th>
+                                <th>Category</th>
+                                <th>Duration</th>
+                                <th>Medical Attention</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for symptom in symptoms %}
+                            <tr>
+                                <td>
+                                    <strong>{{ symptom.date|date:"M d, Y" }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ symptom.date|date:"l" }}</small>
+                                </td>
+                                <td>
+                                    <strong>{{ symptom.symptom_name }}</strong>
+                                    {% if symptom.description %}
+                                        <br>
+                                        <small class="text-muted">{{ symptom.description|truncatechars:50 }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if symptom.severity == 1 %}success{% elif symptom.severity == 2 %}warning{% elif symptom.severity == 3 %}danger{% else %}dark{% endif %}">
+                                        {{ symptom.severity_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ symptom.get_category_display }}</span>
+                                </td>
+                                <td>
+                                    {% if symptom.duration_hours %}
+                                        {{ symptom.duration_hours }} hours
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if symptom.requires_attention %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>
+                                            Needs Attention
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-success">Normal</span>
+                                    {% endif %}
+                                    {% if symptom.contacted_provider %}
+                                        <br>
+                                        <small class="text-info">
+                                            <i class="fas fa-phone me-1"></i>
+                                            Provider contacted
+                                        </small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'users:symptom_update' symptom.pk %}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-sm btn-outline-info" 
+                                           data-bs-toggle="modal" data-bs-target="#detailModal{{ symptom.pk }}">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'users:symptom_delete' symptom.pk %}" 
+                                           class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if symptoms.has_other_pages %}
+                <nav aria-label="Symptom pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if symptoms.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ symptoms.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in symptoms.paginator.page_range %}
+                            {% if symptoms.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > symptoms.number|add:'-3' and num < symptoms.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if symptoms.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ symptoms.next_page_number }}">Next</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-exclamation-triangle fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted">No symptoms found</h4>
+                    <p class="text-muted">Start tracking your symptoms by logging your first symptom.</p>
+                    <a href="{% url 'users:symptom_create' %}" class="btn btn-warning">
+                        <i class="fas fa-plus me-2"></i>
+                        Log Symptom
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Detail Modals -->
+{% for symptom in symptoms %}
+<div class="modal fade" id="detailModal{{ symptom.pk }}" tabindex="-1" aria-labelledby="detailModalLabel{{ symptom.pk }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailModalLabel{{ symptom.pk }}">
+                    Symptom Details - {{ symptom.symptom_name }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary">Basic Information</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Date:</strong></td>
+                                <td>{{ symptom.date|date:"M d, Y" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Symptom:</strong></td>
+                                <td>{{ symptom.symptom_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Severity:</strong></td>
+                                <td>
+                                    <span class="badge bg-{% if symptom.severity == 1 %}success{% elif symptom.severity == 2 %}warning{% elif symptom.severity == 3 %}danger{% else %}dark{% endif %}">
+                                        {{ symptom.severity_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Category:</strong></td>
+                                <td>{{ symptom.get_category_display }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Duration:</strong></td>
+                                <td>{{ symptom.duration_hours|default:"Not specified" }} hours</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-warning">Medical Attention</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Requires Attention:</strong></td>
+                                <td>
+                                    {% if symptom.requires_attention %}
+                                        <span class="badge bg-danger">Yes</span>
+                                    {% else %}
+                                        <span class="badge bg-success">No</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Provider Contacted:</strong></td>
+                                <td>
+                                    {% if symptom.contacted_provider %}
+                                        <span class="badge bg-info">Yes</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">No</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <h6 class="text-info">Description</h6>
+                        <div class="border rounded p-3 bg-light">
+                            {% if symptom.description %}
+                                {{ symptom.description|linebreaks }}
+                            {% else %}
+                                <em class="text-muted">No description provided</em>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success">Triggers & Relief</h6>
+                        <div class="border rounded p-3 bg-light">
+                            {% if symptom.triggers %}
+                                <strong>Triggers:</strong><br>
+                                {{ symptom.triggers|linebreaks }}
+                            {% endif %}
+                            {% if symptom.relief_methods %}
+                                <strong>Relief Methods:</strong><br>
+                                {{ symptom.relief_methods|linebreaks }}
+                            {% endif %}
+                            {% if not symptom.triggers and not symptom.relief_methods %}
+                                <em class="text-muted">No triggers or relief methods recorded</em>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="{% url 'users:symptom_update' symptom.pk %}" class="btn btn-primary">
+                    <i class="fas fa-edit me-2"></i>
+                    Edit Symptom
+                </a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Auto-submit form when filters change
+    $('#date_from, #date_to, #severity, #category').change(function() {
+        $(this).closest('form').submit();
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,483 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Health Analytics & Trends{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css">
+<style>
+    .metric-card {
+        transition: transform 0.2s;
+    }
+    .metric-card:hover {
+        transform: translateY(-2px);
+    }
+    .trend-indicator {
+        font-size: 0.875rem;
+    }
+    .trend-up { color: #28a745; }
+    .trend-down { color: #dc3545; }
+    .trend-stable { color: #6c757d; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-0">
+                        <i class="fas fa-chart-line text-primary me-2"></i>
+                        Health Analytics & Trends
+                    </h1>
+                    <p class="text-muted mb-0">Analyze your health data patterns and trends</p>
+                </div>
+                <div>
+                    <a href="{% url 'users:health_book_dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Date Range Filter -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="start_date" class="form-label">Start Date</label>
+                            <input type="date" class="form-control" id="start_date" name="start_date" 
+                                   value="{{ start_date|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="end_date" class="form-label">End Date</label>
+                            <input type="date" class="form-control" id="end_date" name="end_date" 
+                                   value="{{ end_date|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-filter me-2"></i>
+                                    Apply Filter
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-grid">
+                                <a href="{% url 'users:health_analytics' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-undo me-2"></i>
+                                    Reset
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm metric-card">
+                <div class="card-body text-center">
+                    <div class="text-primary mb-2">
+                        <i class="fas fa-heartbeat fa-2x"></i>
+                    </div>
+                    <h4 class="mb-1">{{ health_data.count }}</h4>
+                    <small class="text-muted">Health Records</small>
+                    <div class="trend-indicator mt-2">
+                        <i class="fas fa-chart-line"></i>
+                        <span class="trend-stable">Last 30 days</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm metric-card">
+                <div class="card-body text-center">
+                    <div class="text-warning mb-2">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                    <h4 class="mb-1">{{ symptoms.count }}</h4>
+                    <small class="text-muted">Symptoms Logged</small>
+                    <div class="trend-indicator mt-2">
+                        <i class="fas fa-chart-line"></i>
+                        <span class="trend-stable">Last 30 days</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm metric-card">
+                <div class="card-body text-center">
+                    <div class="text-success mb-2">
+                        <i class="fas fa-weight fa-2x"></i>
+                    </div>
+                    <h4 class="mb-1">
+                        {% if weight_trend %}
+                            {{ weight_trend|last|last|floatformat:1 }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </h4>
+                    <small class="text-muted">Latest Weight (kg)</small>
+                    <div class="trend-indicator mt-2">
+                        {% if weight_trend|length > 1 %}
+                            {% with first=weight_trend|first|last|floatformat:1 last=weight_trend|last|last|floatformat:1 %}
+                                {% if last > first %}
+                                    <i class="fas fa-arrow-up trend-up"></i>
+                                    <span class="trend-up">+{{ last|add:first|floatformat:1 }}kg</span>
+                                {% elif last < first %}
+                                    <i class="fas fa-arrow-down trend-down"></i>
+                                    <span class="trend-down">{{ last|add:first|floatformat:1 }}kg</span>
+                                {% else %}
+                                    <i class="fas fa-minus trend-stable"></i>
+                                    <span class="trend-stable">Stable</span>
+                                {% endif %}
+                            {% endwith %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm metric-card">
+                <div class="card-body text-center">
+                    <div class="text-info mb-2">
+                        <i class="fas fa-tachometer-alt fa-2x"></i>
+                    </div>
+                    <h4 class="mb-1">
+                        {% if blood_pressure_trend %}
+                            {{ blood_pressure_trend|last|last }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </h4>
+                    <small class="text-muted">Latest BP (mmHg)</small>
+                    <div class="trend-indicator mt-2">
+                        <i class="fas fa-chart-line"></i>
+                        <span class="trend-stable">Monitoring</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <!-- Weight Trend Chart -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-weight text-success me-2"></i>
+                        Weight Trend
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="weightChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blood Pressure Trend Chart -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tachometer-alt text-info me-2"></i>
+                        Blood Pressure Trend
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="bpChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Symptom Analysis -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                        Symptom Frequency Analysis
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if symptom_frequency %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Symptom</th>
+                                        <th>Frequency</th>
+                                        <th>Percentage</th>
+                                        <th>Trend</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for symptom in symptom_frequency %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ symptom.symptom_name }}</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary">{{ symptom.count }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar bg-warning" role="progressbar" 
+                                                     style="width: {% widthratio symptom.count symptoms.count 100 %}%">
+                                                    {% widthratio symptom.count symptoms.count 100 %}%
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary">Last 30 days</span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-exclamation-triangle fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No symptom data available for analysis.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Severity Distribution -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie text-danger me-2"></i>
+                        Symptom Severity Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="severityChart" width="300" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Insights -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Health Insights & Recommendations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Weight Management</h6>
+                            {% if weight_trend %}
+                                {% with first=weight_trend|first|last last=weight_trend|last|last %}
+                                    {% if last > first %}
+                                        <div class="alert alert-warning">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            <strong>Weight Gain Detected:</strong> You've gained {{ last|add:first|floatformat:1 }}kg in the last 30 days. 
+                                            This is normal during pregnancy, but consult your healthcare provider if concerned.
+                                        </div>
+                                    {% elif last < first %}
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            <strong>Weight Loss Detected:</strong> You've lost {{ first|add:last|floatformat:1 }}kg in the last 30 days. 
+                                            Monitor this trend and discuss with your healthcare provider.
+                                        </div>
+                                    {% else %}
+                                        <div class="alert alert-success">
+                                            <i class="fas fa-check-circle me-2"></i>
+                                            <strong>Stable Weight:</strong> Your weight has remained stable, which is good for pregnancy health.
+                                        </div>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                <div class="alert alert-secondary">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>No Weight Data:</strong> Start tracking your weight to get personalized insights.
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Blood Pressure Monitoring</h6>
+                            {% if blood_pressure_trend %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-heartbeat me-2"></i>
+                                    <strong>Blood Pressure Tracking:</strong> Continue monitoring your blood pressure regularly. 
+                                    Contact your healthcare provider if you notice significant changes.
+                                </div>
+                            {% else %}
+                                <div class="alert alert-secondary">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>No BP Data:</strong> Regular blood pressure monitoring is important during pregnancy.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Symptom Patterns</h6>
+                            {% if symptom_frequency %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    <strong>Most Common Symptom:</strong> 
+                                    {{ symptom_frequency|first|first }} ({{ symptom_frequency|first|last }} occurrences)
+                                </div>
+                            {% else %}
+                                <div class="alert alert-success">
+                                    <i class="fas fa-smile me-2"></i>
+                                    <strong>No Symptoms Logged:</strong> Great! Continue monitoring and log any symptoms that arise.
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">General Recommendations</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>Continue regular prenatal checkups</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Maintain a healthy diet and exercise routine</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Stay hydrated and get adequate rest</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Contact your healthcare provider for any concerns</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Weight Trend Chart
+    const weightCtx = document.getElementById('weightChart').getContext('2d');
+    const weightChart = new Chart(weightCtx, {
+        type: 'line',
+        data: {
+            labels: {{ weight_trend|safe }}.map(item => item[0]),
+            datasets: [{
+                label: 'Weight (kg)',
+                data: {{ weight_trend|safe }}.map(item => item[1]),
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                tension: 0.1,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    title: {
+                        display: true,
+                        text: 'Weight (kg)'
+                    }
+                }
+            }
+        }
+    });
+
+    // Blood Pressure Chart
+    const bpCtx = document.getElementById('bpChart').getContext('2d');
+    const bpChart = new Chart(bpCtx, {
+        type: 'line',
+        data: {
+            labels: {{ blood_pressure_trend|safe }}.map(item => item[0]),
+            datasets: [{
+                label: 'Systolic',
+                data: {{ blood_pressure_trend|safe }}.map(item => item[1]),
+                borderColor: '#dc3545',
+                backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                tension: 0.1
+            }, {
+                label: 'Diastolic',
+                data: {{ blood_pressure_trend|safe }}.map(item => item[2]),
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    title: {
+                        display: true,
+                        text: 'Blood Pressure (mmHg)'
+                    }
+                }
+            }
+        }
+    });
+
+    // Severity Distribution Chart
+    const severityCtx = document.getElementById('severityChart').getContext('2d');
+    const severityChart = new Chart(severityCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ severity_distribution|safe }}.map(item => {
+                const severity = item.severity;
+                if (severity === 1) return 'Mild';
+                if (severity === 2) return 'Moderate';
+                if (severity === 3) return 'Severe';
+                return 'Very Severe';
+            }),
+            datasets: [{
+                data: {{ severity_distribution|safe }}.map(item => item.count),
+                backgroundColor: [
+                    '#28a745', // Mild - Green
+                    '#ffc107', // Moderate - Yellow
+                    '#fd7e14', // Severe - Orange
+                    '#dc3545'  // Very Severe - Red
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

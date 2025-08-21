@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Register · MaternalAI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Create your account</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn" type="submit">Create account</button>
+    </form>
+    <p>Already have an account? <a href="{% url 'users:login' %}">Sign in</a></p>
+</div>
+{% endblock %}
+
+

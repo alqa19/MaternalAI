@@ -1,0 +1,19 @@
+from django.contrib.auth.models import User
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+from .models import Profile
+
+
+@receiver(post_save, sender=User)
+def create_profile_on_user_create(sender, instance: User, created: bool, **kwargs):
+    if created:
+        Profile.objects.create(user=instance)
+
+
+@receiver(post_save, sender=User)
+def ensure_profile_on_user_save(sender, instance: User, **kwargs):
+    # Ensure a profile exists even if bypassed creation.
+    Profile.objects.get_or_create(user=instance)
+
+

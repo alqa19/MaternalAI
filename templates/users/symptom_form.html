@@ -1,0 +1,307 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-0">
+                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                        {{ title }}
+                    </h1>
+                    <p class="text-muted mb-0">Log your pregnancy symptoms and track patterns</p>
+                </div>
+                <div>
+                    <a href="{% url 'users:symptom_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to Symptoms
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clipboard-list me-2"></i>
+                        Symptom Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Basic Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary border-bottom pb-2">
+                                    <i class="fas fa-calendar me-2"></i>
+                                    Basic Information
+                                </h6>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.date.id_for_label }}" class="form-label">
+                                    <strong>Date *</strong>
+                                </label>
+                                {{ form.date }}
+                                {% if form.date.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.date.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.symptom_name.id_for_label }}" class="form-label">
+                                    <strong>Symptom Name *</strong>
+                                </label>
+                                {{ form.symptom_name }}
+                                {% if form.symptom_name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.symptom_name.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Severity and Category -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-warning border-bottom pb-2">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Severity & Category
+                                </h6>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.severity.id_for_label }}" class="form-label">
+                                    <strong>Severity Level *</strong>
+                                </label>
+                                {{ form.severity }}
+                                {% if form.severity.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.severity.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    <small>
+                                        <strong>1 - Mild:</strong> Noticeable but not interfering with daily activities<br>
+                                        <strong>2 - Moderate:</strong> Somewhat interfering with daily activities<br>
+                                        <strong>3 - Severe:</strong> Significantly interfering with daily activities<br>
+                                        <strong>4 - Very Severe:</strong> Completely interfering with daily activities
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.category.id_for_label }}" class="form-label">
+                                    <strong>Category</strong>
+                                </label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.category.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.duration_hours.id_for_label }}" class="form-label">
+                                    Duration (hours)
+                                </label>
+                                {{ form.duration_hours }}
+                                {% if form.duration_hours.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.duration_hours.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-info border-bottom pb-2">
+                                    <i class="fas fa-sticky-note me-2"></i>
+                                    Description
+                                </h6>
+                            </div>
+                            <div class="col-12">
+                                <label for="{{ form.description.id_for_label }}" class="form-label">
+                                    Detailed Description
+                                </label>
+                                {{ form.description }}
+                                {% if form.description.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.description.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Describe the symptom in detail, including how it feels, when it occurs, and any patterns you notice.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Triggers and Relief -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-success border-bottom pb-2">
+                                    <i class="fas fa-lightbulb me-2"></i>
+                                    Triggers & Relief Methods
+                                </h6>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.triggers.id_for_label }}" class="form-label">
+                                    What triggered or worsened this symptom?
+                                </label>
+                                {{ form.triggers }}
+                                {% if form.triggers.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.triggers.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Examples: certain foods, activities, stress, time of day, etc.
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.relief_methods.id_for_label }}" class="form-label">
+                                    What helped relieve this symptom?
+                                </label>
+                                {{ form.relief_methods }}
+                                {% if form.relief_methods.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.relief_methods.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Examples: rest, medication, specific foods, positions, etc.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Medical Attention -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-danger border-bottom pb-2">
+                                    <i class="fas fa-user-md me-2"></i>
+                                    Medical Attention
+                                </h6>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    {{ form.requires_attention }}
+                                    <label class="form-check-label" for="{{ form.requires_attention.id_for_label }}">
+                                        <strong>This symptom requires medical attention</strong>
+                                    </label>
+                                    {% if form.requires_attention.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.requires_attention.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">
+                                        Check this if the symptom is concerning or you think you should contact your healthcare provider.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    {{ form.contacted_provider }}
+                                    <label class="form-check-label" for="{{ form.contacted_provider.id_for_label }}">
+                                        <strong>I have contacted my healthcare provider about this symptom</strong>
+                                    </label>
+                                    {% if form.contacted_provider.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.contacted_provider.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">
+                                        Check this if you have already discussed this symptom with your provider.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'users:symptom_list' %}" class="btn btn-secondary">
+                                        <i class="fas fa-times me-2"></i>
+                                        Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-warning">
+                                        <i class="fas fa-save me-2"></i>
+                                        {% if symptom %}Update{% else %}Save{% endif %} Symptom
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Auto-fill symptom name based on category selection
+    $('#id_category').change(function() {
+        const category = $(this).val();
+        const symptomNameField = $('#id_symptom_name');
+        
+        if (!symptomNameField.val()) {
+            const categoryNames = {
+                'nausea': 'Morning Sickness',
+                'fatigue': 'Fatigue',
+                'back_pain': 'Back Pain',
+                'swelling': 'Swelling',
+                'headache': 'Headache',
+                'bleeding': 'Vaginal Bleeding',
+                'contractions': 'Contractions',
+                'breathing': 'Shortness of Breath',
+                'digestive': 'Digestive Issues',
+                'urinary': 'Urinary Issues',
+                'other': ''
+            };
+            
+            if (categoryNames[category]) {
+                symptomNameField.val(categoryNames[category]);
+            }
+        }
+    });
+
+    // Show/hide medical attention fields based on severity
+    $('#id_severity').change(function() {
+        const severity = parseInt($(this).val());
+        const requiresAttentionCheckbox = $('#id_requires_attention');
+        
+        if (severity >= 3) {
+            requiresAttentionCheckbox.prop('checked', true);
+            $('.form-text').append('<div class="alert alert-warning mt-2">High severity symptoms may require medical attention.</div>');
+        }
+    });
+});
+</script>
+{% endblock %}
